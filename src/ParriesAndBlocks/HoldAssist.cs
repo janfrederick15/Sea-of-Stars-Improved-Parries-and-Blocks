@@ -136,26 +136,23 @@ public static class HoldAssist
     }
 
     private static void InstallCounterMoves(Harmony harmony, Type[] moveArguments)
-    {
-        InstallCounterMove(harmony, typeof(ArtificerLeapFrog), moveArguments,
-            "OnTimedHitResult", "OnMoveDone");
-        InstallCounterMove(harmony, typeof(ValereCombatMoveTrapeze), moveArguments,
-            "OnQTEResult", "OnMoveDone");
-        InstallCounterMove(harmony, typeof(SeraiFanOfKnives), moveArguments,
-            "OnQTEResult", "OnMoveDone");
-        InstallCounterMove(harmony, typeof(SunboyJugglenaut), moveArguments,
-            "OnQTEResult", "OnProjectilesDone");
-    }
+{
+    InstallCounterMove(harmony, typeof(ArtificerLeapFrog),       moveArguments, "OnTimedHitResult", null);
+    InstallCounterMove(harmony, typeof(ValereCombatMoveTrapeze), moveArguments, "OnQTEResult",      null);
+    InstallCounterMove(harmony, typeof(SeraiFanOfKnives),        moveArguments, "OnQTEResult",      null);
+    InstallCounterMove(harmony, typeof(SunboyJugglenaut),        moveArguments, "OnQTEResult",      "OnProjectilesDone");
+}
 
-    private static void InstallCounterMove(Harmony harmony, Type type, Type[] moveArguments,
-        string resultMethod, string endMethod)
-    {
-        Patch(harmony, type, "DoMove", moveArguments, prefix: nameof(CounterMoveStart));
-        Patch(harmony, type, resultMethod, new[] { typeof(TeamQTEResult) },
-            prefix: nameof(CounterMoveResult));
+private static void InstallCounterMove(Harmony harmony, Type type, Type[] moveArguments,
+    string resultMethod, string endMethod)
+{
+    Patch(harmony, type, "DoMove", moveArguments, prefix: nameof(CounterMoveStart));
+    Patch(harmony, type, resultMethod, new[] { typeof(TeamQTEResult) },
+        prefix: nameof(CounterMoveResult));
+    if (endMethod != null)
         Patch(harmony, type, endMethod, Type.EmptyTypes, postfix: nameof(CounterMoveEnd));
-        Patch(harmony, type, "Unload", Type.EmptyTypes, prefix: nameof(CounterMoveEnd));
-    }
+    Patch(harmony, type, "Unload", Type.EmptyTypes, prefix: nameof(CounterMoveEnd));
+}
 
     private static void Patch(Harmony harmony, Type type, string methodName, Type[] argumentTypes,
         string prefix = null, string postfix = null, string finalizer = null)
